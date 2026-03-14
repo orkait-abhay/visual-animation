@@ -156,143 +156,143 @@ const nodeTypes = {
   codeBlock: CodeBlockNode,
 }
 
+// Initial nodes setup - defined outside component to prevent recreation
+const initialNodes: Node[] = [
+  {
+    id: 'code',
+    type: 'codeBlock',
+    position: { x: 700, y: 100 },
+    data: { code: '', complete: false },
+  },
+  {
+    id: 'box1',
+    type: 'explanation',
+    position: { x: 50, y: 50 },
+    data: {
+      question: 'What is that algorithm say?',
+      answer: 'Bubble Sort repeatedly compares adjacent elements and swaps them if they are in wrong order. Larger elements "bubble up" to the end.',
+      color: 'border-blue-500/50',
+      bgGradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.2))',
+    },
+    hidden: true,
+  },
+  {
+    id: 'box2',
+    type: 'explanation',
+    position: { x: 50, y: 250 },
+    data: {
+      question: 'Best approach to solve the problem',
+      answer: 'Use nested loops with optimization: reduce inner loop range after each pass and add early exit if no swaps occur.',
+      color: 'border-green-500/50',
+      bgGradient: 'linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.2))',
+    },
+    hidden: true,
+  },
+  {
+    id: 'box3',
+    type: 'explanation',
+    position: { x: 50, y: 450 },
+    data: {
+      question: 'Space and time complexity and why',
+      answer: 'Time: O(n²) due to nested loops comparing all pairs. Space: O(1) as only one temp variable is used for swapping.',
+      color: 'border-purple-500/50',
+      bgGradient: 'linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(147, 51, 234, 0.2))',
+    },
+    hidden: true,
+  },
+  {
+    id: 'box4',
+    type: 'explanation',
+    position: { x: 250, y: 700 },
+    data: {
+      question: 'When to use this algorithm',
+      answer: 'Best for small datasets or educational purposes. Use when simplicity is more important than performance.',
+      color: 'border-orange-500/50',
+      bgGradient: 'linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(234, 88, 12, 0.2))',
+    },
+    hidden: true,
+  },
+  {
+    id: 'box5',
+    type: 'explanation',
+    position: { x: 750, y: 700 },
+    data: {
+      question: 'Real-world applications',
+      answer: 'Used in embedded systems with limited memory, teaching sorting concepts, and situations where code simplicity matters.',
+      color: 'border-pink-500/50',
+      bgGradient: 'linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(219, 39, 119, 0.2))',
+    },
+    hidden: true,
+  },
+]
+
+const initialEdges: Edge[] = [
+  {
+    id: 'box1-code',
+    source: 'box1',
+    target: 'code',
+    type: 'smoothstep',
+    animated: true,
+    style: { stroke: '#f59e0b', strokeWidth: 3 },
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      color: '#f59e0b',
+    },
+  },
+  {
+    id: 'box2-code',
+    source: 'box2',
+    target: 'code',
+    type: 'smoothstep',
+    animated: true,
+    style: { stroke: '#f59e0b', strokeWidth: 3 },
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      color: '#f59e0b',
+    },
+  },
+  {
+    id: 'box3-code',
+    source: 'box3',
+    target: 'code',
+    type: 'smoothstep',
+    animated: true,
+    style: { stroke: '#f59e0b', strokeWidth: 3 },
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      color: '#f59e0b',
+    },
+  },
+  {
+    id: 'code-box4',
+    source: 'code',
+    target: 'box4',
+    type: 'smoothstep',
+    animated: true,
+    style: { stroke: '#f59e0b', strokeWidth: 3 },
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      color: '#f59e0b',
+    },
+  },
+  {
+    id: 'code-box5',
+    source: 'code',
+    target: 'box5',
+    type: 'smoothstep',
+    animated: true,
+    style: { stroke: '#f59e0b', strokeWidth: 3 },
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      color: '#f59e0b',
+    },
+  },
+]
+
 export function AlgorithmExplanationFlow() {
   const [displayedCode, setDisplayedCode] = useState('')
   const [typingComplete, setTypingComplete] = useState(false)
   const [visibleNodes, setVisibleNodes] = useState<string[]>(['code'])
-
-  // Initial nodes setup - moved outside to prevent recreation
-  const initialNodes: Node[] = [
-    {
-      id: 'code',
-      type: 'codeBlock',
-      position: { x: 700, y: 100 },
-      data: { code: '', complete: false },
-    },
-    {
-      id: 'box1',
-      type: 'explanation',
-      position: { x: 50, y: 50 },
-      data: {
-        question: 'What is that algorithm say?',
-        answer: 'Bubble Sort repeatedly compares adjacent elements and swaps them if they are in wrong order. Larger elements "bubble up" to the end.',
-        color: 'border-blue-500/50',
-        bgGradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.2))',
-      },
-      hidden: true,
-    },
-    {
-      id: 'box2',
-      type: 'explanation',
-      position: { x: 50, y: 250 },
-      data: {
-        question: 'Best approach to solve the problem',
-        answer: 'Use nested loops with optimization: reduce inner loop range after each pass and add early exit if no swaps occur.',
-        color: 'border-green-500/50',
-        bgGradient: 'linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.2))',
-      },
-      hidden: true,
-    },
-    {
-      id: 'box3',
-      type: 'explanation',
-      position: { x: 50, y: 450 },
-      data: {
-        question: 'Space and time complexity and why',
-        answer: 'Time: O(n²) due to nested loops comparing all pairs. Space: O(1) as only one temp variable is used for swapping.',
-        color: 'border-purple-500/50',
-        bgGradient: 'linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(147, 51, 234, 0.2))',
-      },
-      hidden: true,
-    },
-    {
-      id: 'box4',
-      type: 'explanation',
-      position: { x: 250, y: 700 },
-      data: {
-        question: 'When to use this algorithm',
-        answer: 'Best for small datasets or educational purposes. Use when simplicity is more important than performance.',
-        color: 'border-orange-500/50',
-        bgGradient: 'linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(234, 88, 12, 0.2))',
-      },
-      hidden: true,
-    },
-    {
-      id: 'box5',
-      type: 'explanation',
-      position: { x: 750, y: 700 },
-      data: {
-        question: 'Real-world applications',
-        answer: 'Used in embedded systems with limited memory, teaching sorting concepts, and situations where code simplicity matters.',
-        color: 'border-pink-500/50',
-        bgGradient: 'linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(219, 39, 119, 0.2))',
-      },
-      hidden: true,
-    },
-  ]
-
-  const initialEdges: Edge[] = [
-    {
-      id: 'box1-code',
-      source: 'box1',
-      target: 'code',
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#f59e0b', strokeWidth: 3 },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        color: '#f59e0b',
-      },
-    },
-    {
-      id: 'box2-code',
-      source: 'box2',
-      target: 'code',
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#f59e0b', strokeWidth: 3 },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        color: '#f59e0b',
-      },
-    },
-    {
-      id: 'box3-code',
-      source: 'box3',
-      target: 'code',
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#f59e0b', strokeWidth: 3 },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        color: '#f59e0b',
-      },
-    },
-    {
-      id: 'code-box4',
-      source: 'code',
-      target: 'box4',
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#f59e0b', strokeWidth: 3 },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        color: '#f59e0b',
-      },
-    },
-    {
-      id: 'code-box5',
-      source: 'code',
-      target: 'box5',
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#f59e0b', strokeWidth: 3 },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        color: '#f59e0b',
-      },
-    },
-  ]
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
